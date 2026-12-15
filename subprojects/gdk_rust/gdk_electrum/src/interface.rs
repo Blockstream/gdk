@@ -7,6 +7,7 @@ use gdk_common::electrum_client;
 use gdk_common::network::NETWORK_REQUEST_TIMEOUT;
 use std::net::ToSocketAddrs;
 use std::str::FromStr;
+use std::time::Duration;
 
 #[derive(Clone, Serialize, Deserialize, Debug)]
 pub enum ElectrumUrl {
@@ -33,7 +34,9 @@ impl ElectrumUrl {
             }
         }
 
-        let timeout = timeout.unwrap_or(NETWORK_REQUEST_TIMEOUT.as_secs() as u8);
+        let timeout = timeout
+            .map(|seconds| Duration::from_secs(u64::from(seconds)))
+            .unwrap_or(NETWORK_REQUEST_TIMEOUT);
 
         config = config.timeout(Some(timeout));
 
